@@ -1,0 +1,14 @@
+{
+  "name": "Hireline",
+  "short_name": "Hireline",
+  "description": "공개채용 절차 점검 — 공고 시기·공고 내용·응시자격·수수료·전형 순서·면접위원·선발·임용·기록을 여덟 신호로 짚는 정적 도구.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f1e9",
+  "theme_color": "#22443b",
+  "lang": "ko",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hireline — 채용은 공고에서 임용까지, 순서로 남는다</title>
+<meta name="description" content="공개채용 대장을 여덟 신호로 판정합니다. 공고 20일·경력경쟁 10일, 면접위원 2명(5급 3명)과 절반 이상 외부, 응시수수료, 합격·임용·유예를 행 번호로 짚습니다. 채용 대장은 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/hireline/">
+<meta name="theme-color" content="#f2f1e9">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hireline">
+<meta property="og:title" content="채용은 공고에서 임용까지, 순서로 남는다">
+<meta property="og:description" content="시험일 20일 전 공고, 면접위원 2명 이상과 절반 이상 외부, 수수료 1만·7천·5천원, 합격 발표와 임용, 2년의 유예. 여덟 신호로 채용 대장을 판정합니다.">
+<meta property="og:url" content="https://changgi.github.io/hireline/">
+<meta property="og:image" content="https://changgi.github.io/hireline/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hireline 화면 — 공개채용 대장의 여덟 신호 판정">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hireline — 채용은 공고에서 임용까지, 순서로 남는다">
+<meta name="twitter:description" content="공고 20일, 면접위원 2명과 절반 이상 외부, 수수료와 임용·유예. 채용 대장을 여덟 신호로 짚습니다.">
+<meta name="twitter:image" content="https://changgi.github.io/hireline/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :root {
+    --paper: #f2f1e9;
+    --paper-2: #e3e3d6;
+    --card: #fbfaf4;
+    --ink: #161a18;
+    --ink-2: #232826;
+    --muted: #474d4a;
+    --faint: #585e5b;
+    --rule: #d0d1c4;
+    --rule-2: #e1e2d6;
+    --navy: #22443b;
+    --navy-2: #4c6b62;
+    --navy-soft: #dfe8e3;
+    --signal: #98431f;
+    --signal-soft: #f7e3d9;
+    --amber: #75560f;
+    --ok: #2c5346;
+    --ok-soft: #deebe3;
+  }
+  body {
+    background-image:
+      radial-gradient(1000px 360px at 6% -8%, rgba(34, 68, 59, 0.16), transparent 70%),
+      radial-gradient(760px 320px at 96% 4%, rgba(152, 67, 31, 0.06), transparent 72%),
+      repeating-linear-gradient(0deg, rgba(22, 26, 24, 0.015) 0 1px, transparent 1px 4px);
+  }
+  :focus-visible { outline: 2px solid #98431f; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+  .stackbar { display: flex; gap: 2px; height: 12px; margin: 4px 0 8px; border-radius: 3px; overflow: hidden; background: var(--rule-2); }
+  .stackbar i { display: block; height: 100%; }
+  .stackbar i[data-k="clear"] { background: var(--navy); }
+  .stackbar i[data-k="money"] { background: var(--signal); }
+  .stackkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 12px; color: var(--faint); }
+  .stackkey li { display: flex; align-items: center; gap: 5px; }
+  .stackkey i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .specimen .mini { table-layout: fixed; width: 100%; }
+  .specimen .mini th, .specimen .mini td { white-space: normal; overflow-wrap: anywhere; }
+  .specimen .mini th:nth-child(1), .specimen .mini td:nth-child(1) { width: 36%; }
+  .specimen .mini th:nth-child(2), .specimen .mini td:nth-child(2) { width: 22%; }
+  .specimen .mini th:nth-child(3), .specimen .mini td:nth-child(3) { width: 42%; }
+  .specimen .mini td:first-child { max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  html[data-lang="en"] .specimen .mini { font-size: 12px; }
+  html[data-lang="en"] .specimen .mini td:first-child { max-width: none; }
+  .qgrid { display: grid; gap: 6px; overflow-x: auto; }
+  .qhead, .qrow { display: grid; grid-template-columns: minmax(112px, 150px) repeat(8, minmax(28px, 1fr)) 92px; gap: 6px; align-items: center; }
+  .qhead { font-size: 10.5px; color: var(--ink-2); font-weight: 700; letter-spacing: 0.02em; }
+  .qhead span { white-space: nowrap; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+  .qhead span:first-child { text-align: left; }
+  .qhead span:last-child { text-align: right; }
+  .qrow { min-height: 28px; font-size: 13px; padding: 2px 0; border-bottom: 1px dashed var(--rule-2); }
+  .qrow__name { font: 600 12px/1.3 var(--mono); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cell { width: 20px; height: 20px; border-radius: 50%; background: #efeddf; border: 1px solid var(--rule); }
+  .cell[data-on="1"] { background: var(--navy); border-color: transparent; }
+  .cell[data-on="0"] { background: #f6f4ec; border-color: #d8d4c4; border-style: dashed; }
+  .cell[data-k="late"] { border-radius: 4px; background: var(--signal); border-color: transparent; }
+  .qrow__val { font: 600 11.5px/1.4 var(--mono); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .qrow[data-k="short"] .qrow__val { color: var(--signal); font-weight: 700; }
+  .qkey { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--muted); }
+  .qkey li { display: flex; align-items: center; gap: 6px; }
+  .qkey i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; background: #eceada; border: 1px solid var(--rule); }
+  .qkey i[data-on="1"] { background: var(--navy); border-color: transparent; }
+  .dtable { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .dtable th, .dtable td { padding: 7px 8px; border-bottom: 1px solid var(--rule-2); text-align: left; white-space: nowrap; }
+  .dtable th { font-size: 12px; color: var(--ink-2); }
+  .dtable td.num, .dtable th.num { text-align: right; }
+  .dtable td[data-k="over"] { color: var(--signal); font-weight: 700; }
+  .dtable td[data-k="ok"] { color: var(--ok); }
+  .dtable tr[data-k="over"] { background: var(--signal-soft); }
+  .dtable__legend { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  @media (max-width: 640px) {
+    .topbar__inner { gap: 6px 10px; flex-wrap: wrap; padding: 6px 0; }
+    .topnav { flex: 1 1 100%; order: 3; min-width: 0; flex-wrap: wrap; justify-content: flex-start; gap: 0 2px; }
+    .topnav a { padding: 0 7px; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+    .specimen .mini { font-size: 12.5px; }
+    .specimen .mini th, .specimen .mini td { white-space: normal; padding: 6px 4px; }
+    .toolbar__right { flex-wrap: wrap; width: 100%; margin-left: 0; }
+    .segmented { flex-wrap: wrap; border-radius: 16px; max-width: 100%; }
+    .qhead, .qrow { grid-template-columns: minmax(78px, 96px) repeat(8, minmax(20px, 1fr)) 58px; gap: 2px; }
+    .qhead { font-size: 8.5px; }
+    .qhead span:last-child { display: none; }
+    .qrow__val { font-size: 9.5px; }
+    .cell { width: 15px; height: 15px; }
+    .dtable { font-size: 12.5px; }
+    .dtable th, .dtable td { padding: 6px 4px; white-space: normal; }
+  }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Hireline","alternateName":"채용은 공고에서 임용까지, 순서로 남는다","url":"https://changgi.github.io/hireline/","description":"공개채용 대장의 공고 시기·공고 내용·응시자격·수수료·전형 순서·면접위원·선발·임용·기록을 여덟 신호로 판정하는 정적 도구. 채용 대장은 전송되지 않습니다.","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":["ko","en"],"isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"송창기","url":"https://changgi.archives.ai.kr/"}}
+</script>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">채용 대장 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Hireline 홈">
+      <span class="brand__mark" aria-hidden="true">HL</span>
+      <span class="brand__name"><b>Hireline</b><span>공개채용 절차 점검</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">채용 대장</a>
+      <a href="#scorecard">판정</a>
+      <a href="#roster">직무별</a>
+      <a href="#fixes">할 일</a>
+      <a href="#report">보고서</a>
+      <a href="#method">기준</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">Recruitment · the dates that decide whether it was fair</p>
+      <h1 id="hero-title">합격은 점수로 정해지지만<br>절차는 날짜로 남는다</h1>
+      <p class="lede">공개경쟁채용시험은 시험일 20일 전까지, 경력경쟁채용시험은 접수 마감 10일 전까지 공고해야 합니다. 면접위원은 2명 이상(5급 이상은 3명 이상)이고 그 절반 이상은 다른 기관 공무원이나 민간인이어야 하며, 응시수수료는 5급 1만원·6·7급 7천원·8·9급 5천원입니다. 합격 발표 뒤에 임용하고, 유예는 채용후보자 명부의 유효기간 2년 안에서만 할 수 있습니다. 이 도구는 기관의 채용 대장을 여덟 신호에 견주어, 공고가 늦은 줄, 위원이 모자란 줄, 수수료가 어긋난 줄, 임용일이 발표보다 앞선 줄을 행 번호로 먼저 짚습니다. 채용 대장은 저장되지도 전송되지도 않습니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-bad" type="button">바로 판정하기</button>
+        <a class="btn ghost" href="#input">내 채용 대장 넣기</a>
+        <a class="btn ghost" href="#method">판정 기준</a>
+      </div>
+      <ul class="proof">
+        <li><b>12</b><span>표본 채용</span></li>
+        <li><b>8</b><span>판정 신호</span></li>
+        <li><b>24</b><span>대장 항목</span></li>
+        <li><b>0</b><span>전송</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 채용 대장 판정 요약">
+      <div class="specimen__head">
+        <b>표본 · 가상 채용 대장 12건</b>
+        <span>12건 · 24항목</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade">B</span>
+          <span class="specimen__num">75.7</span>
+          <span class="specimen__unit">/ 100<br>지적 17건</span>
+        </div>
+        <div class="stackbar" role="img" aria-label="채용 건별 판정 분포 — 정상 1 · 지적 11">
+          <i data-k="clear" style="width:8.3%"></i>
+          <i data-k="money" style="width:91.7%"></i>
+        </div>
+        <ul class="stackkey">
+          <li><i style="background:#22443b"></i>정상 1</li>
+          <li><i style="background:#98431f"></i>지적 11</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>채용</th><th>판정</th><th>어긋난 자리</th></tr></thead>
+          <tbody>
+            <tr><td>행정 7급</td><td>공고 시기</td><td>공고 18일 · 기준 20일</td></tr>
+            <tr><td>법무 5급</td><td>면접위원</td><td>위원 2명 · 기준 3명</td></tr>
+            <tr><td>시설 7급</td><td>수수료</td><td>5,000원 · 기준 7,000원</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>공고 미달 1</span><span>위원 미달 1</span><span>유예 초과 1</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 채용 대장</p>
+      <h2 id="input-title">채용 한 건에 한 줄이면 됩니다</h2>
+      <p class="sec__lede">머리글 한 줄과 채용 한 건당 한 줄입니다. 쉼표와 탭을 모두 받고, 엑셀에서 복사한 표를 붙여넣어도 됩니다. 채용구분은 공개경쟁·경력경쟁·임기제 중 하나로 적으면 공고 기한을 그에 맞춰 셉니다. 날짜는 2026-09-01처럼 적고, 면접위원수와 외부위원수는 숫자로 적습니다. 응시수수료는 10000 또는 10,000원 어느 쪽이든 읽습니다. 판정 기준일은 2026-12-10이며, 채용 대장은 브라우저 안에서만 읽습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>공개채용 대장</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>대장 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-bad-2" type="button">표본 — 공고와 절차가 어긋난 대장</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 바로 선 대장</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">판정하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">공개채용 대장</label>
+      <textarea id="doc-text" cols="120" rows="14" spellcheck="false"></textarea>
+      <p class="hint" id="input-hint">머리글 예 — 공고일, 공고매체, 공고항목, 채용구분, 직급, 직무, 선발인원, 접수시작, 접수마감, 시험일, 1차발표, 면접일, 면접위원수, 외부위원수, 응시수수료, 응시인원, 최종합격인원, 합격발표일, 임용일, 임용유예, 유예종료일, 결격확인, 서약, 비고. 열 이름이 조금 달라도 알아보고, 없는 열은 건너뜁니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 판정</p>
+      <h2 id="score-title">이 대장은 공고와 전형의 순서를 지켰는가</h2>
+      <p class="sec__lede">여덟 신호는 각각 다른 자리를 봅니다. 공고 시기는 공고일이 시험일 20일 전(경력경쟁은 접수 마감 10일 전)보다 앞섰는가, 공고 내용은 매체와 과목·배점·발표시기·접수기한을 적었는가, 응시자격·수수료는 결격 확인과 직급별 수수료가 맞는가, 접수·전형 순서는 접수·시험·발표·면접이 날짜 순서대로인가, 면접위원은 2명(5급은 3명) 이상이고 절반 이상이 외부인가, 선발·합격은 응시인원과 선발인원·합격인원이 맞물리는가, 임용·유예는 발표 뒤에 임용하고 유예 사유와 기간이 맞는가, 기록·서약은 시험위원 서약과 비고가 남았는가입니다. 각 신호는 그 신호에 걸린 채용 건의 비율만큼 점수를 잃습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>대장 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>여덟 신호</h3><span class="panel__note" id="axes-note">—</span></div>
+        <div class="axes" id="axis-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="roster" class="sec" aria-labelledby="roster-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 직무별</p>
+      <h2 id="roster-title">어느 공고부터 다시 볼까</h2>
+      <p class="sec__lede">막대 하나가 채용 한 건이고, 길이는 그 행에 공고·내용·자격·순서·위원·선발·임용·기록이 얼마나 붙었는지입니다. 그 아래 표는 채용구분마다 건수와 선발·응시·합격 인원, 공고 여유 일수의 최솟값을 모아 어느 갈래가 먼저 어긋났는지 보여 줍니다. 마지막 단계 판은 채용마다 공고·접수·필기·서류·면접·합격·임용·기록 여덟 단계를 놓고, 대장에 기록이 있는 단계를 채웁니다. 경력경쟁처럼 필기 없이 서류와 면접으로 가는 채용은 빈 단계를 결함으로 세지 않습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>채용 건별 완성도</h3><span class="panel__note" id="map-note">—</span></div>
+      <div class="sbar" id="row-chart" aria-live="polite"></div>
+      <ul class="legend">
+        <li data-k="ok"><i></i>90점 이상</li>
+        <li data-k="watch"><i></i>75–90점</li>
+        <li data-k="tight"><i></i>75점 미만</li>
+      </ul>
+      <ul class="vc-kpis">
+        <li><b id="k-rows">0</b><span>채용 건</span></li>
+        <li><b id="k-due">—</b><span>공고 미달</span></li>
+        <li><b id="k-appeal">—</b><span>위원 미달</span></li>
+        <li><b id="k-money">—</b><span>유예 초과</span></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>채용구분별 요약</h3><span class="panel__note" id="dist-note">—</span></div>
+      <div class="table-scroll">
+        <table class="dtable" id="dist-table">
+          <thead><tr><th>채용구분</th><th class="num">건수</th><th class="num">선발</th><th class="num">응시</th><th class="num">합격</th><th class="num">최소 여유</th><th>판정</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="dtable__legend" id="dist-legend">—</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>단계 판 — 공고에서 기록까지</h3><span class="panel__note" id="stage-note">—</span></div>
+      <div class="qgrid" id="stage-grid" aria-live="polite"></div>
+      <ul class="qkey">
+        <li><i data-on="1"></i>기록 있음</li>
+        <li><i data-on="0"></i>기록 없음</li>
+        <li><i style="background:#98431f;border-color:transparent"></i>어긋난 단계</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>직무·공고일·여유·판정</h3>
+        <div class="toolbar__right">
+          <div class="segmented" role="group" aria-label="문제 유형 필터">
+            <button class="seg2" data-code="all" aria-pressed="true" type="button">전체</button>
+            <button class="seg2" data-code="notice" aria-pressed="false" type="button">공고</button>
+            <button class="seg2" data-code="content" aria-pressed="false" type="button">공고 내용</button>
+            <button class="seg2" data-code="qual" aria-pressed="false" type="button">자격·수수료</button>
+            <button class="seg2" data-code="order" aria-pressed="false" type="button">순서</button>
+            <button class="seg2" data-code="panel" aria-pressed="false" type="button">위원</button>
+            <button class="seg2" data-code="select" aria-pressed="false" type="button">합격</button>
+            <button class="seg2" data-code="appoint" aria-pressed="false" type="button">임용</button>
+            <button class="seg2" data-code="record" aria-pressed="false" type="button">기록</button>
+          </div>
+          <span class="panel__note" id="ident-note">—</span>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="grid grid--tight" id="ident-table">
+          <thead><tr><th>직무</th><th>공고일</th><th>공고 여유</th><th>면접위원</th><th>수수료</th><th>판정</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="ident-hint">—</p>
+    </div>
+  </div>
+</section>
+
+<section id="fixes" class="sec sec--alt" aria-labelledby="fixes-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 할 일</p>
+      <h2 id="fixes-title">이번 주에 볼 세 가지</h2>
+      <p class="sec__lede">점수를 가장 많이 잃은 신호부터 정합니다. 공고가 늦은 건은 시험일을 다시 잡거나 공고 기한을 지킨 새 일정으로 다시 공고하고, 그 사유를 남깁니다. 위원이 모자란 건은 다른 기관 공무원이나 민간인을 더 위촉해 절반 이상을 채우고, 수수료가 어긋난 건은 직급별 금액으로 정정합니다. 임용일이 발표보다 앞선 건은 발표와 임용의 순서를 다시 맞추고, 유예가 2년을 넘은 건은 사유와 명부 유효기간을 확인합니다. 고친 뒤 같은 대장을 다시 넣어 점수와 지적 수가 어떻게 움직이는지 남기세요.</p>
+    </div>
+    <div class="fixes" id="fix-cards"></div>
+    <div class="panel">
+      <div class="panel__head"><h3>확인 목록</h3><span class="panel__note" id="fix-note">—</span></div>
+      <ol class="report" id="fix-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 보고서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">몇 건 가운데 몇 건인지, 어느 채용구분과 어떤 기간으로 보았는지를 함께 적습니다. 이 보고서는 누구를 뽑을지, 응시자 개인의 자격을 어떻게 볼지를 정하지 않고, 채용 절차를 마치기 전에 다시 볼 자리를 정리할 뿐입니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-txt" type="button">TXT 저장</button>
+        <button class="btn small ghost" id="export-json" type="button">JSON 저장</button>
+        <button class="btn small ghost" id="export-csv" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec sec--alt" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 기준</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>시험일 20일 전, 접수 마감 10일 전</h3>
+        <p>「공무원임용시험령」 제47조제1항은 공개경쟁채용시험을 시험기일 20일 전까지 공고하도록, 제2항은 경력경쟁채용시험을 응시원서 접수 마감일 10일 전까지 공고하도록 정합니다. 시험 일정처럼 미리 알려야 할 사항은 90일 전까지, 공고를 바꿀 때는 시험기일 7일 전까지 다시 공고합니다. 이 도구는 채용구분에 따라 공고일에서 시험일(경력경쟁은 접수 마감일)까지의 날짜를 세어 기준에 못 미치는 줄을 짚습니다. 임기제공무원처럼 공고를 생략할 수 있는 경우는 이 신호에서 빼고 낮음으로만 남깁니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>위원은 2명 이상, 절반 이상은 외부</h3>
+        <p>같은 영 제13조제1항은 면접시험·서류전형의 시험위원을 2명 이상(5급 이상 공무원 채용시험의 면접시험 위원은 3명 이상)으로 하되, 시험위원의 2분의 1 이상을 다른 행정기관 소속 공무원 또는 민간인으로 하도록 정합니다. 제35조제1항은 응시수수료를 5급 이상 1만원, 6·7급 7천원, 8·9급 5천원으로 정합니다. 이 도구는 위원 수와 외부위원 수를 견주어 절반에 못 미치는 줄, 직급과 수수료가 어긋난 줄을 행 번호로 짚습니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>발표하고, 임용하고, 유예는 2년 안에</h3>
+        <p>「국가공무원법」 제33조는 임용 결격사유를 정하고 제34조는 결격사유가 있는 사람의 임용을 금지합니다. 「공무원임용령」 제13조의2제1항은 병역복무·학업·6개월 이상 장기요양·임신·출산 그 밖의 부득이한 사유로 채용후보자 명부의 유효기간 범위에서 임용을 유예할 수 있도록 정하며, 그 유효기간은 2년입니다(병역복무 기간은 포함하지 않습니다). 이 도구는 결격 확인이 비어 있는 줄, 합격 발표보다 임용일이 앞선 줄, 유예 사유가 다섯 가지에 들지 않거나 유예 종료일이 2년을 넘는 줄을 짚습니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22443b" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p>낮은 점수는 “이 대장으로는 채용 절차가 확인되지 않는다”는 뜻입니다. 누구를 뽑아야 하는지, 누가 더 나은 지원자인지, 응시자 개인의 자격이나 담당자의 책임에 대한 판단이 아니며, 채용의 효력을 정하지 않습니다. 기관이 정한 공고 기한·위원 구성·수수료·유예 기간이 있으면 그 값이 우선입니다. 이 페이지는 감사나 인사 처분이 아닙니다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Hireline</strong>
+        <p>공개채용 대장의 공고 시기·공고 내용·응시자격·수수료·전형 순서·면접위원·선발·임용·기록을 여덟 신호와 견주어, 늦은 공고와 모자란 위원, 어긋난 날짜를 행 번호로 짚는 정적 페이지입니다. 채용 대장을 저장하거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/hireline">GitHub 저장소</a>
+        <a href="https://github.com/changgi/hireline/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/hireline/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">판정 기준</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음</span>
+      <span>버전 <code>v1.0.0</code> · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#e3e3d6;color:#22443b">이 도구는 브라우저에서 채용 대장을 판정합니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js?v=20261210a"></script>
+</body>
+</html>
